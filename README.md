@@ -1,0 +1,2 @@
+# manevi-ajanda
+kendim için 
