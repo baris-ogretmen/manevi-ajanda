@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Maneviyat ve Huzur Ajandası</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        themeBg: 'var(--theme-bg)',
+                        themePrimary: 'var(--theme-primary)',
+                        themeSecondary: 'var(--theme-secondary)',
+                        themeText: 'var(--theme-text)',
+                        themeCard: 'var(--theme-card)'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                        'heartbeat': 'heartbeat 0.3s ease-in-out',
+                        'spin-slow': 'spin 8s linear infinite',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { transform: 'translateY(20px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+                        heartbeat: { '0%, 100%': { transform: 'scale(1)' }, '50%': { transform: 'scale(0.95)' } },
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            /* Varsayılan Tema (Huzurlu Yeşil/Pastel) */
+            --theme-bg: #f0fdf4;
+            --theme-primary: #166534;
+            --theme-secondary: #bbf7d0;
+            --theme-text: #14532d;
+            --theme-card: rgba(255, 255, 255, 0.85);
+        }
+
+        body {
+            transition: background-color 0.8s ease, color 0.8s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Scrollbar gizleme */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+        * { scrollbar-width: none; }
+
+        .glass-card {
+            background: var(--theme-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Bottom Nav Safe Area */
+        .pb-safe { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+        
+        /* Zikirmatik SVG Styling */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="bg-themeBg text-themeText min-h-screen font-sans pb-safe">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-[-20px]">
+        <div class="bg-gray-800 text-white px-6 py-3 rounded-2xl shadow-xl flex items-center gap-3">
+            <i id="toast-icon" class="fa-solid fa-info-circle"></i>
+            <span id="toast-message" class="font-medium text-sm">Mesaj</span>
+        </div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="pt-8 pb-4 px-6 sticky top-0 z-40 bg-themeBg/80 backdrop-blur-md">
+        <h1 class="text-2xl font-bold flex items-center gap-2">
+            <i class="fa-solid fa-leaf text-themePrimary"></i>
+            Huzur Ajandası
+        </h1>
+        <p class="text-sm opacity-80 mt-1">Manevi rehberiniz ve günlük sığınağınız</p>
+    </header>
+
+    <main class="px-6 relative">
+        
+        <!-- ================= VIEW 1: MANEVİ TAKVİM ================= -->
+        <section id="view-takvim" class="view-section animate-fade-in block">
+            <!-- Active Period Card -->
+            <div id="active-period-card" class="glass-card rounded-3xl p-6 mb-6 text-center shadow-lg relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 text-themePrimary opacity-10 text-9xl">
+                    <i class="fa-solid fa-moon"></i>
+                </div>
+                <h2 class="text-xl font-bold mb-2 relative z-10">Şu Anki Manevi Dönem</h2>
+                <div id="current-period-title" class="text-3xl font-black text-themePrimary mb-3 relative z-10">Ramazan İklimi</div>
+                <p id="current-period-desc" class="text-sm opacity-90 relative z-10">Rahmet, mağfiret ve kurtuluş ayı.</p>
+            </div>
+
+            <h3 class="font-bold mb-4 flex items-center gap-2">
+                <i class="fa-regular fa-calendar-days text-themePrimary"></i> Önemli Gün ve Geceler
+            </h3>
+            
+            <div id="calendar-list" class="flex flex-col gap-3">
+                <!-- Javascript ile doldurulacak -->
+            </div>
+        </section>
+
+        <!-- ================= VIEW 2: YAPAY ZEKA ================= -->
+        <section id="view-ai" class="view-section animate-fade-in hidden">
+            <div class="glass-card rounded-3xl p-5 mb-6">
+                <p class="text-sm mb-4">Sizi dinleyen ve İslami kaynaklar ışığında manevi rehberlik sunan yapay zeka asistanınız.</p>
+                
+                <!-- AI Modes -->
+                <div class="flex overflow-x-auto gap-2 pb-2 mb-4 snap-x">
+                    <button onclick="setAiMode('program', this)" class="ai-mode-btn bg-themePrimary text-white px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shadow-md snap-start transition-all">
+                        <i class="fa-solid fa-list-check mr-1"></i> Program
+                    </button>
+                    <button onclick="setAiMode('esma', this)" class="ai-mode-btn bg-white/50 text-themeText hover:bg-white/80 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap border border-themePrimary/20 snap-start transition-all">
+                        <i class="fa-solid fa-hand-sparkles mr-1"></i> Esma Tavsiyesi
+                    </button>
+                    <button onclick="setAiMode('tefekkur', this)" class="ai-mode-btn bg-white/50 text-themeText hover:bg-white/80 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap border border-themePrimary/20 snap-start transition-all">
+                        <i class="fa-solid fa-cloud-moon mr-1"></i> Tefekkür/Rüya
+                    </button>
+                    <button onclick="setAiMode('gorsel', this)" class="ai-mode-btn bg-white/50 text-themeText hover:bg-white/80 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap border border-themePrimary/20 snap-start transition-all">
+                        <i class="fa-solid fa-camera mr-1"></i> Görselden Tefekkür
+                    </button>
+                </div>
+
+                <!-- Text Input -->
+                <div id="ai-text-container" class="animate-fade-in">
+                    <label id="ai-input-label" class="block font-bold mb-2 text-sm">Nasıl bir manevi program hazırlayayım?</label>
+                    <textarea id="ai-input" rows="3" class="w-full bg-white/60 border border-themePrimary/30 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-themePrimary resize-none mb-3 text-sm" placeholder="Örn: Günlük 1 saatimi ayırabileceğim Kur'an odaklı bir plan."></textarea>
+                </div>
+
+                <!-- File Input (For Vision) -->
+                <div id="ai-file-container" class="hidden animate-fade-in mb-3">
+                    <label class="block font-bold mb-2 text-sm">Tefekkür için fotoğraf yükleyin</label>
+                    <p class="text-xs opacity-70 mb-2">Doğa manzaraları veya gökyüzü gibi yaratılış sanatını yansıtan görseller seçebilirsiniz.</p>
+                    <input type="file" id="ai-file-input" accept="image/*" onchange="previewAiImage(this)" class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-themePrimary file:text-white hover:file:bg-opacity-90 transition-all cursor-pointer">
+                    <img id="ai-image-preview" class="mt-3 rounded-xl max-h-40 hidden object-cover shadow-sm border border-themePrimary/20 w-full">
+                </div>
+
+                <button onclick="generateAiContent()" class="w-full bg-themePrimary text-white font-bold py-3 rounded-xl shadow-lg hover:opacity-90 transition-all active:scale-95 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Rehberlik İste
+                </button>
+            </div>
+
+            <!-- AI Loading & Result -->
+            <div id="ai-loading" class="hidden text-center py-8">
+                <i class="fa-solid fa-circle-notch fa-spin text-4xl text-themePrimary mb-3"></i>
+                <p class="text-sm font-medium animate-pulse">Manevi rehberiniz hazırlanıyor...</p>
+            </div>
+
+            <div id="ai-result" class="hidden glass-card rounded-3xl p-5 shadow-lg animate-slide-up mb-6">
+                <!-- Content injected via JS -->
+            </div>
+        </section>
+
+        <!-- ================= VIEW 3: TODO LİSTESİ ================= -->
+        <section id="view-todo" class="view-section animate-fade-in hidden">
+            <!-- Progress -->
+            <div class="glass-card rounded-3xl p-5 mb-6 text-center">
+                <h2 class="font-bold mb-2">Günlük İlerleme</h2>
+                <div class="w-full bg-white/50 rounded-full h-4 mb-2 overflow-hidden border border-themePrimary/20">
+                    <div id="todo-progress-bar" class="bg-themePrimary h-4 rounded-full transition-all duration-500 w-0"></div>
+                </div>
+                <p id="todo-progress-text" class="text-sm font-semibold">0/0 Tamamlandı</p>
+            </div>
+
+            <!-- Quick Adds -->
+            <div class="flex gap-2 overflow-x-auto pb-2 mb-4 snap-x">
+                <button onclick="addTodo('Kaza Namazı (1 Günlük)')" class="snap-start shrink-0 bg-themePrimary/10 text-themePrimary border border-themePrimary/30 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-plus mr-1"></i> Kaza Namazı</button>
+                <button onclick="addTodo('Kur\'an-ı Kerim (5 Sayfa)')" class="snap-start shrink-0 bg-themePrimary/10 text-themePrimary border border-themePrimary/30 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-plus mr-1"></i> Kur'an Okuma</button>
+                <button onclick="addTodo('Sabah Zikirleri')" class="snap-start shrink-0 bg-themePrimary/10 text-themePrimary border border-themePrimary/30 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-plus mr-1"></i> Sabah Zikirleri</button>
+            </div>
+
+            <!-- Custom Add -->
+            <div class="flex gap-2 mb-6">
+                <input type="text" id="todo-input" class="flex-1 bg-white/60 border border-themePrimary/30 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-themePrimary text-sm" placeholder="Kendi hedefini yaz...">
+                <button onclick="addCustomTodo()" class="bg-themePrimary text-white px-5 rounded-xl font-bold shadow-md active:scale-95 transition-transform"><i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+
+            <!-- List -->
+            <ul id="todo-list" class="space-y-3 pb-6">
+                <!-- JS dolduracak -->
+            </ul>
+        </section>
+
+        <!-- ================= VIEW 4: ZİKİRMATİK ================= -->
+        <section id="view-zikir" class="view-section animate-fade-in hidden">
+            
+            <!-- Dua Matik -->
+            <div class="glass-card rounded-3xl p-5 mb-8 text-center relative overflow-hidden shadow-lg border border-themeSecondary">
+                <div class="absolute -left-4 -bottom-4 opacity-10 text-7xl text-themePrimary"><i class="fa-solid fa-hands-praying"></i></div>
+                <h3 class="text-xs font-bold uppercase tracking-wider mb-3 opacity-70">Günün Duası</h3>
+                <p id="dua-text" class="text-base font-medium italic min-h-[60px] flex items-center justify-center relative z-10 transition-opacity duration-500">"Rabbim, yüreğimi genişlet, işimi kolaylaştır." (Taha, 25-26)</p>
+                <button onclick="getNewDua()" class="mt-4 bg-themePrimary/10 hover:bg-themePrimary/20 text-themePrimary px-4 py-2 rounded-full text-xs font-bold transition-colors relative z-10"><i class="fa-solid fa-rotate mr-1"></i> Yeni Dua</button>
+            </div>
+
+            <!-- Presets -->
+            <div class="flex justify-center gap-2 mb-6 flex-wrap">
+                <button onclick="setZikirPreset('Subhanallah', 33)" class="bg-white/50 border border-themePrimary/30 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm">33 Subhanallah</button>
+                <button onclick="setZikirPreset('Elhamdulillah', 33)" class="bg-white/50 border border-themePrimary/30 px-3 py-1.5 rounded-full text-xs font-bold shadow-sm">33 Elhamdulillah</button>
+                <button onclick="setZikirPreset('İsm-i Âzam', 111)" class="bg-themePrimary text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-md border-2 border-yellow-400 animate-pulse"><i class="fa-solid fa-crown mr-1"></i> İsm-i Âzam</button>
+            </div>
+
+            <!-- Target Text -->
+            <div class="text-center mb-4">
+                <h2 id="zikir-title" class="font-bold text-lg">Serbest Zikir</h2>
+                <p id="ismi-azam-text" class="text-xs mt-2 hidden italic text-center px-4 bg-white/50 p-2 rounded-xl border border-themePrimary/20">"Allâhümme innî es'elüke bi-ennî eşhedü enneke entellâhü lâ ilâhe illâ entel-ehadüs-samedül-lezî lem yelid ve lem yûled ve lem yekün lehû küfüven ehad."</p>
+                <button onclick="promptZikirTarget()" class="text-xs opacity-70 mt-2 underline decoration-dashed hover:opacity-100">Hedef Belirle: <span id="zikir-target-display">Yok</span></button>
+            </div>
+
+            <!-- Zikirmatik Button & Circle -->
+            <div class="flex justify-center mb-8 relative">
+                <!-- SVG Circular Progress -->
+                <svg class="w-64 h-64 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none drop-shadow-md">
+                    <circle cx="128" cy="128" r="115" fill="none" stroke="currentColor" stroke-width="8" class="text-themeSecondary opacity-30"></circle>
+                    <circle id="zikir-progress-circle" cx="128" cy="128" r="115" fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="722.5" stroke-dashoffset="722.5" stroke-linecap="round" class="text-themePrimary progress-ring__circle"></circle>
+                </svg>
+
+                <button id="zikir-btn" onclick="incrementZikir()" class="w-48 h-48 rounded-full bg-gradient-to-br from-themePrimary to-emerald-800 shadow-[0_10px_30px_rgba(0,0,0,0.3)] text-white text-6xl font-black flex items-center justify-center active:scale-95 transition-transform active:animate-heartbeat relative z-10 border-4 border-white/20">
+                    <span id="zikir-count" class="drop-shadow-lg">0</span>
+                </button>
+            </div>
+
+            <div class="flex justify-center">
+                <button onclick="resetZikir()" class="bg-red-100 text-red-600 px-6 py-2 rounded-full font-bold text-sm shadow-sm active:scale-95 transition-transform"><i class="fa-solid fa-rotate-left mr-1"></i> Sıfırla</button>
+            </div>
+        </section>
+
+        <!-- ================= VIEW 5: AYARLAR ================= -->
+        <section id="view-ayarlar" class="view-section animate-fade-in hidden">
+            <div class="glass-card rounded-3xl p-6 mb-6">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-themePrimary text-white rounded-full flex items-center justify-center text-2xl mx-auto mb-3 shadow-lg">
+                        <i class="fa-solid fa-gears"></i>
+                    </div>
+                    <h2 class="font-bold text-lg">Uygulama Ayarları</h2>
+                    <p class="text-xs opacity-70">Yapay zeka asistanını yapılandırın.</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block font-bold text-sm mb-1">Gemini API Anahtarı</label>
+                        <div class="relative">
+                            <input type="password" id="api-key-input" class="w-full bg-white/60 border border-themePrimary/30 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-themePrimary" placeholder="AI... ile başlayan anahtar">
+                            <button onclick="togglePassword()" class="absolute right-3 top-3 text-gray-400 hover:text-gray-600"><i id="eye-icon" class="fa-solid fa-eye"></i></button>
+                        </div>
+                        <p class="text-[10px] mt-1 opacity-70">Anahtarınız sadece bu cihazda (Local Storage) saklanır.</p>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-sm mb-1">Kullanılacak Yapay Zeka Modeli</label>
+                        <input type="text" id="model-input" class="w-full bg-white/60 border border-themePrimary/30 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-themePrimary" placeholder="Örn: gemini-1.5-flash">
+                        <div class="flex gap-2 mt-2">
+                            <button onclick="document.getElementById('model-input').value='gemini-1.5-flash'" class="text-[10px] bg-themePrimary/10 text-themePrimary px-2 py-1 rounded-md font-bold">Hızlı, Standart</button>
+                            <button onclick="document.getElementById('model-input').value='gemini-1.5-pro'" class="text-[10px] bg-themePrimary/10 text-themePrimary px-2 py-1 rounded-md font-bold">Gelişmiş (Pro)</button>
+                            <button onclick="document.getElementById('model-input').value='gemini-2.5-flash-preview'" class="text-[10px] bg-themePrimary/10 text-themePrimary px-2 py-1 rounded-md font-bold">Önizleme 2.5</button>
+                        </div>
+                    </div>
+
+                    <button onclick="saveSettings()" class="w-full bg-themePrimary text-white font-bold py-3 rounded-xl shadow-lg active:scale-95 transition-transform mt-4">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Ayarları Kaydet
+                    </button>
+                </div>
+            </div>
+            
+            <div class="text-center opacity-50 text-xs">
+                <p>Maneviyat ve Huzur Ajandası v2.0</p>
+                <p>Mobil Odaklı SPA Tasarımı</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= BOTTOM NAVIGATION ================= -->
+    <nav class="fixed bottom-0 w-full bg-white/90 backdrop-blur-lg border-t border-gray-200 z-50 pb-[env(safe-area-inset-bottom)] shadow-[0_-5px_15px_rgba(0,0,0,0.05)]">
+        <div class="flex justify-around items-center h-16 px-2">
+            <button onclick="switchView('takvim', this)" class="nav-btn text-themePrimary flex flex-col items-center justify-center w-full h-full relative transition-colors duration-300">
+                <i class="fa-solid fa-calendar-days text-xl mb-1 transition-transform duration-300 transform scale-110"></i>
+                <span class="text-[10px] font-bold">Takvim</span>
+            </button>
+            <button onclick="switchView('ai', this)" class="nav-btn text-gray-400 hover:text-themePrimary flex flex-col items-center justify-center w-full h-full relative transition-colors duration-300">
+                <i class="fa-solid fa-wand-magic-sparkles text-xl mb-1 transition-transform duration-300"></i>
+                <span class="text-[10px] font-bold">Rehber</span>
+            </button>
+            <button onclick="switchView('todo', this)" class="nav-btn text-gray-400 hover:text-themePrimary flex flex-col items-center justify-center w-full h-full relative transition-colors duration-300">
+                <i class="fa-solid fa-list-check text-xl mb-1 transition-transform duration-300"></i>
+                <span class="text-[10px] font-bold">Ajanda</span>
+            </button>
+            <button onclick="switchView('zikir', this)" class="nav-btn text-gray-400 hover:text-themePrimary flex flex-col items-center justify-center w-full h-full relative transition-colors duration-300">
+                <i class="fa-solid fa-fingerprint text-xl mb-1 transition-transform duration-300"></i>
+                <span class="text-[10px] font-bold">Zikir</span>
+            </button>
+            <button onclick="switchView('ayarlar', this)" class="nav-btn text-gray-400 hover:text-themePrimary flex flex-col items-center justify-center w-full h-full relative transition-colors duration-300">
+                <i class="fa-solid fa-gear text-xl mb-1 transition-transform duration-300"></i>
+                <span class="text-[10px] font-bold">Ayarlar</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Modal for Calendar Details -->
+    <div id="calendar-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 px-4">
+        <div class="glass-card w-full max-w-sm rounded-3xl p-6 transform scale-95 transition-transform duration-300" id="calendar-modal-content">
+            <div class="flex justify-between items-start mb-4">
+                <h2 id="modal-title" class="text-xl font-bold text-themePrimary">Başlık</h2>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-800 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="modal-body" class="text-sm space-y-3 opacity-90 max-h-[60vh] overflow-y-auto pr-2">
+                <!-- Content -->
+            </div>
+            <button onclick="closeModal()" class="w-full bg-themePrimary text-white font-bold py-2 rounded-xl mt-4 active:scale-95 transition-transform">Kapat</button>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        // --- 1. TOAST NOTIFICATION SYSTEM ---
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            
+            msgEl.textContent = message;
+            
+            if(type === 'success') { iconEl.className = 'fa-solid fa-check-circle text-green-400'; }
+            else if(type === 'error') { iconEl.className = 'fa-solid fa-circle-exclamation text-red-400'; }
+            else { iconEl.className = 'fa-solid fa-info-circle text-blue-400'; }
+
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-[-20px]');
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-[-20px]');
+            }, 3000);
+        }
+
+        // --- 2. THEME & NAVIGATION SYSTEM ---
+        const themes = {
+            'ramazan': { bg: '#eff6ff', primary: '#1e3a8a', secondary: '#bfdbfe', text: '#1e3a8a', name: 'Ramazan İklimi', desc: 'Rahmet ve mağfiret ayı.' },
+            'zilhicce': { bg: '#fefce8', primary: '#854d0e', secondary: '#fef08a', text: '#713f12', name: 'Zilhicce Ayı', desc: 'Hac ve kurban heyecanı, ilk 10 gün fazileti.' },
+            'kandil': { bg: '#fdf2f8', primary: '#9d174d', secondary: '#fbcfe8', text: '#831843', name: 'Kandil Gecesi', desc: 'Dua ve tövbe kapılarının ardına kadar açık olduğu gece.' },
+            'default': { bg: '#f0fdf4', primary: '#166534', secondary: '#bbf7d0', text: '#14532d', name: 'Huzur İklimi', desc: 'Günlük manevi rehberiniz.' }
+        };
+
+        function applyTheme(themeKey) {
+            const theme = themes[themeKey] || themes['default'];
+            const root = document.documentElement;
+            root.style.setProperty('--theme-bg', theme.bg);
+            root.style.setProperty('--theme-primary', theme.primary);
+            root.style.setProperty('--theme-secondary', theme.secondary);
+            root.style.setProperty('--theme-text', theme.text);
+
+            const titleEl = document.getElementById('current-period-title');
+            const descEl = document.getElementById('current-period-desc');
+            if(titleEl && descEl) {
+                titleEl.textContent = theme.name;
+                descEl.textContent = theme.desc;
+            }
+        }
+
+        function switchView(viewId, btnElement) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            // Show target view
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+
+            // Reset Nav Buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-themePrimary');
+                btn.classList.add('text-gray-400');
+                const icon = btn.querySelector('i');
+                icon.classList.remove('scale-110', 'text-themePrimary');
+            });
+
+            // Activate current nav button
+            if (btnElement) {
+                btnElement.classList.remove('text-gray-400');
+                btnElement.classList.add('text-themePrimary');
+                const icon = btnElement.querySelector('i');
+                icon.classList.add('scale-110', 'text-themePrimary');
+            }
+        }
+
+        // --- STREAMING_CHUNK:Implementing Calendar Data & Modal logic... ---
+        // --- 3. MANEVİ TAKVİM VERİLERİ ---
+        const calendarData = [
+            { id: 'ramazan', title: 'Ramazan Ayı', date: 'Yaklaşıyor', icon: 'fa-moon', theme: 'ramazan', content: '<ul class="list-disc pl-5 space-y-2"><li>Günlük mukabele okunması.</li><li>Teravih namazlarına devam edilmesi.</li><li>İftar ve sahur bereketi.</li><li>Bol bol istiğfar ve sadaka.</li></ul>' },
+            { id: 'zilhicce', title: 'Zilhicce İlk 10 Gün', date: 'Zamanı Geldi', icon: 'fa-kaaba', theme: 'zilhicce', content: '<ul class="list-disc pl-5 space-y-2"><li>Arefe günü orucu çok faziletlidir.</li><li>Tekbirler (Teşrik tekbirleri) unutulmamalı.</li><li>Kur\'an tilaveti artırılmalı.</li><li>Gece ibadetine (Teheccüd) kalkılmalı.</li></ul>' },
+            { id: 'regaip', title: 'Regaip Kandili', date: 'Geçmiş/Gelecek', icon: 'fa-hands-praying', theme: 'kandil', content: '<p>Üç ayların başlangıcıdır. Bol bol dua edilmeli, kaza namazı kılınmalı ve Kur\'an okunmalıdır.</p>' },
+            { id: 'cuma', title: 'Cuma Günü Fazileti', date: 'Her Hafta', icon: 'fa-sun', theme: 'default', content: '<p>Kehf Suresi okunmalı, bol salavat getirilmeli, sadaka verilmeli ve Cuma namazı cemaatle kılınmalıdır.</p>' }
+        ];
+
+        function renderCalendar() {
+            const list = document.getElementById('calendar-list');
+            list.innerHTML = '';
+            calendarData.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'glass-card rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:bg-white/90 transition-colors shadow-sm';
+                div.onclick = () => openCalendarModal(item);
+                div.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-themeSecondary/50 text-themePrimary flex items-center justify-center text-xl">
+                            <i class="fa-solid ${item.icon}"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm">${item.title}</h4>
+                            <span class="text-xs opacity-70">${item.date}</span>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-gray-400 text-sm"></i>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function openCalendarModal(item) {
+            applyTheme(item.theme);
+            document.getElementById('modal-title').textContent = item.title;
+            document.getElementById('modal-body').innerHTML = item.content;
+            
+            const modal = document.getElementById('calendar-modal');
+            const content = document.getElementById('calendar-modal-content');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-95');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('calendar-modal');
+            const content = document.getElementById('calendar-modal-content');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            content.classList.add('scale-95');
+        }
+
+        // --- STREAMING_CHUNK:Implementing Todo List with LocalStorage... ---
+        // --- 4. TODO LİSTESİ (LOCAL STORAGE) ---
+        let todos = JSON.parse(localStorage.getItem('huzurTodos')) || [];
+
+        function saveTodos() {
+            localStorage.setItem('huzurTodos', JSON.stringify(todos));
+            renderTodos();
+        }
+
+        function addTodo(text) {
+            todos.push({ id: Date.now(), text: text, done: false });
+            saveTodos();
+            showToast('Hedef eklendi', 'success');
+        }
+
+        function addCustomTodo() {
+            const input = document.getElementById('todo-input');
+            const val = input.value.trim();
+            if(val) {
+                addTodo(val);
+                input.value = '';
+            }
+        }
+
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if(todo) {
+                todo.done = !todo.done;
+                saveTodos();
+            }
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(t => t.id !== id);
+            saveTodos();
+            showToast('Hedef silindi');
+        }
+
+        function renderTodos() {
+            const list = document.getElementById('todo-list');
+            list.innerHTML = '';
+            let doneCount = 0;
+
+            todos.forEach(todo => {
+                if(todo.done) doneCount++;
+                const li = document.createElement('li');
+                li.className = `glass-card rounded-xl p-3 flex items-center justify-between transition-all ${todo.done ? 'opacity-60 bg-gray-50/50' : ''}`;
+                li.innerHTML = `
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <button onclick="toggleTodo(${todo.id})" class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${todo.done ? 'bg-themePrimary border-themePrimary text-white' : 'border-gray-400 text-transparent'}">
+                            <i class="fa-solid fa-check text-xs"></i>
+                        </button>
+                        <span class="text-sm font-medium truncate ${todo.done ? 'line-through' : ''}">${todo.text}</span>
+                    </div>
+                    <button onclick="deleteTodo(${todo.id})" class="text-gray-400 hover:text-red-500 p-2"><i class="fa-solid fa-trash-can text-sm"></i></button>
+                `;
+                list.appendChild(li);
+            });
+
+            // Update Progress
+            const total = todos.length;
+            const percent = total === 0 ? 0 : (doneCount / total) * 100;
+            document.getElementById('todo-progress-bar').style.width = `${percent}%`;
+            document.getElementById('todo-progress-text').textContent = `${doneCount}/${total} Tamamlandı`;
+        }
+
+        // --- STREAMING_CHUNK:Implementing Zikirmatik & Duamatik... ---
+        // --- 5. ZİKİRMATİK & DUAMATİK ---
+        let zikirCount = parseInt(localStorage.getItem('zikirCount')) || 0;
+        let zikirTarget = parseInt(localStorage.getItem('zikirTarget')) || 0;
+        let zikirTitle = localStorage.getItem('zikirTitle') || 'Serbest Zikir';
+
+        const dualar = [
+            "Rabbim, yüreğimi genişlet, işimi kolaylaştır. (Taha, 25-26)",
+            "Ey kalpleri çeviren Allah'ım, kalbimi dinin üzere sabit kıl. (Tirmizi)",
+            "Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver ve bizi ateş azabından koru. (Bakara, 201)",
+            "Allah'ım, bana kendi sevgini ve seni sevenin sevgisini nasip et. (Tirmizi)",
+            "Hasbunallahu ve ni'mel vekil (Allah bize yeter, O ne güzel vekildir). (Al-i İmran, 173)",
+            "Ya Hayy, Ya Kayyum! Rahmetinle yardımını dilerim. (Tirmizi)",
+            "Rabbim! Beni ve soyumdan gelecekleri namazı devamlı kılanlardan eyle. (İbrahim, 40)"
+        ];
+
+        function getNewDua() {
+            const duaEl = document.getElementById('dua-text');
+            duaEl.style.opacity = 0;
+            setTimeout(() => {
+                const random = dualar[Math.floor(Math.random() * dualar.length)];
+                duaEl.textContent = `"${random}"`;
+                duaEl.style.opacity = 1;
+            }, 300);
+        }
+
+        function updateZikirUI() {
+            document.getElementById('zikir-count').textContent = zikirCount;
+            document.getElementById('zikir-title').textContent = zikirTitle;
+            document.getElementById('zikir-target-display').textContent = zikirTarget > 0 ? zikirTarget : 'Yok';
+            
+            // SVG Circle Progress
+            const circle = document.getElementById('zikir-progress-circle');
+            const circumference = 115 * 2 * Math.PI; // 722.56
+            circle.style.strokeDasharray = `${circumference} ${circumference}`;
+            
+            if(zikirTarget > 0) {
+                const percent = Math.min(zikirCount / zikirTarget, 1);
+                const offset = circumference - percent * circumference;
+                circle.style.strokeDashoffset = offset;
+            } else {
+                circle.style.strokeDashoffset = circumference; // Boş
+            }
+
+            // İsm-i Azam Text Visibility
+            if(zikirTitle === 'İsm-i Âzam') {
+                document.getElementById('ismi-azam-text').classList.remove('hidden');
+            } else {
+                document.getElementById('ismi-azam-text').classList.add('hidden');
+            }
+        }
+
+        function incrementZikir() {
+            zikirCount++;
+            if(zikirTarget > 0 && zikirCount === zikirTarget) {
+                showToast(`Tebrikler! ${zikirTarget} hedefine ulaştınız.`, 'success');
+                // Titreşim (Mobil destekliyorsa)
+                if (navigator.vibrate) navigator.vibrate(200);
+            }
+            localStorage.setItem('zikirCount', zikirCount);
+            updateZikirUI();
+        }
+
+        function resetZikir() {
+            zikirCount = 0;
+            localStorage.setItem('zikirCount', 0);
+            updateZikirUI();
+        }
+
+        function setZikirPreset(title, target) {
+            zikirTitle = title;
+            zikirTarget = target;
+            zikirCount = 0; // Yeni presete geçerken sıfırla
+            localStorage.setItem('zikirTitle', title);
+            localStorage.setItem('zikirTarget', target);
+            localStorage.setItem('zikirCount', 0);
+            updateZikirUI();
+            showToast(`${title} hedeflendi.`);
+        }
+
+        function promptZikirTarget() {
+            const val = prompt("Sayısal bir hedef giriniz (Sıfırlamak için 0):", zikirTarget);
+            if(val !== null && !isNaN(val)) {
+                zikirTarget = parseInt(val);
+                zikirTitle = 'Özel Hedef';
+                localStorage.setItem('zikirTarget', zikirTarget);
+                localStorage.setItem('zikirTitle', zikirTitle);
+                updateZikirUI();
+            }
+        }
+
+        // --- STREAMING_CHUNK:Implementing Settings and AI Module Integration... ---
+        // --- 6. AYARLAR ---
+        function loadSettings() {
+            const key = localStorage.getItem('huzurApiKey') || '';
+            const model = localStorage.getItem('aiModel') || 'gemini-1.5-flash';
+            document.getElementById('api-key-input').value = key;
+            document.getElementById('model-input').value = model;
+        }
+
+        function saveSettings() {
+            const key = document.getElementById('api-key-input').value.trim();
+            const model = document.getElementById('model-input').value.trim() || 'gemini-1.5-flash';
+            localStorage.setItem('huzurApiKey', key);
+            localStorage.setItem('aiModel', model);
+            showToast('Ayarlar başarıyla kaydedildi!', 'success');
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('api-key-input');
+            const icon = document.getElementById('eye-icon');
+            if(input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        // --- 7. YAPAY ZEKA MODÜLÜ ---
+        let currentAiMode = 'program';
+
+        function setAiMode(mode, btnElement) {
+            currentAiMode = mode;
+            
+            // UI Button styling
+            document.querySelectorAll('.ai-mode-btn').forEach(btn => {
+                btn.classList.remove('bg-themePrimary', 'text-white', 'shadow-md');
+                btn.classList.add('bg-white/50', 'text-themeText');
+            });
+            btnElement.classList.remove('bg-white/50', 'text-themeText');
+            btnElement.classList.add('bg-themePrimary', 'text-white', 'shadow-md');
+
+            // Form Fields toggle
+            const textContainer = document.getElementById('ai-text-container');
+            const fileContainer = document.getElementById('ai-file-container');
+            const labelEl = document.getElementById('ai-input-label');
+            const inputEl = document.getElementById('ai-input');
+
+            if (mode === 'gorsel') {
+                textContainer.classList.add('hidden');
+                fileContainer.classList.remove('hidden');
+            } else {
+                textContainer.classList.remove('hidden');
+                fileContainer.classList.add('hidden');
+                
+                if(mode === 'program') {
+                    labelEl.textContent = "Nasıl bir manevi program hazırlayayım?";
+                    inputEl.placeholder = "Örn: Günlük 1 saatimi ayırabileceğim Kur'an odaklı plan.";
+                } else if(mode === 'esma') {
+                    labelEl.textContent = "Şu anki derdiniz veya ruh haliniz nedir?";
+                    inputEl.placeholder = "Örn: Gelecek kaygısı çekiyorum, borçlarım var...";
+                } else if(mode === 'tefekkur') {
+                    labelEl.textContent = "Tefekkür etmek istediğiniz konuyu veya rüyanızı yazın.";
+                    inputEl.placeholder = "Örn: Gökyüzüne bakarken sonsuzluk hissi üzerine... veya Rüyamda...";
+                }
+            }
+        }
+
+        function previewAiImage(input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('ai-image-preview');
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // --- STREAMING_CHUNK:Implementing Gemini API Fetch Logic... ---
+        async function generateAiContent() {
+            const apiKey = localStorage.getItem('huzurApiKey');
+            const modelName = localStorage.getItem('aiModel') || 'gemini-1.5-flash';
+            
+            if (!apiKey) {
+                showToast("Lütfen Ayarlar bölümünden API Anahtarınızı girin.", "error");
+                switchView('ayarlar');
+                return;
+            }
+
+            const loadingDiv = document.getElementById('ai-loading');
+            const resultDiv = document.getElementById('ai-result');
+            
+            resultDiv.classList.add('hidden');
+            loadingDiv.classList.remove('hidden');
+
+            try {
+                let systemPrompt = "Sen İslami perspektife sahip bilge bir rehbersin. Cevaplarını KESİNLİKLE sadece HTML etiketleri (div, p, ul, li, strong, br vb.) ve Tailwind CSS sınıfları kullanarak ver. Markdown (```html) kullanma. Metni doğrudan div içine yazılacak şekilde ver. Tasarımın şık, ferah ve okunaklı olsun. Başlıkları renklendir.";
+                
+                let payloadParts = [];
+
+                if (currentAiMode === 'program') {
+                    systemPrompt += " Kullanıcının isteğine uygun, uygulanabilir, motive edici, madde madde bir günlük ibadet ve maneviyat programı hazırla.";
+                } else if (currentAiMode === 'esma') {
+                    systemPrompt += " Kullanıcının anlattığı derde veya ruh haline en uygun olan Esma-ül Hüsna'dan bir veya birkaç ismi seç, anlamını açıkla ve neden bunu zikretmesi gerektiğini şefkatle anlat.";
+                } else if (currentAiMode === 'tefekkur') {
+                    systemPrompt += " Kullanıcının rüyasını veya düşüncesini İslami perspektifte, şefkatli, rahatlatıcı ve tefekkür odaklı (ayet ve hadislerle destekleyerek) yorumla. Kesin rüya tabiri yapma, hikmet ara.";
+                } else if (currentAiMode === 'gorsel') {
+                    systemPrompt += " Kullanıcının yüklediği fotoğrafa bakarak, Allah'ın yaratma sanatı, kudreti ve rahmeti üzerine edebi, kalbe dokunan bir tefekkür yaz. Uyumlu bir Ayet/Hadis ekle.";
+                    
+                    const fileInput = document.getElementById('ai-file-input');
+                    const file = fileInput.files[0];
+                    if (!file) {
+                        showToast("Lütfen analiz için bir görsel yükleyin.", "error");
+                        loadingDiv.classList.add('hidden');
+                        return;
+                    }
+                    
+                    // Convert to base64
+                    const base64Data = await new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.onloadend = () => resolve(reader.result.split(',')[1]);
+                        reader.readAsDataURL(file);
+                    });
+
+                    payloadParts = [
+                        { text: "Lütfen bu fotoğraftaki detaya bakarak bana manevi bir tefekkür ve uyumlu bir ayet sunar mısın?" },
+                        { inlineData: { mimeType: file.type, data: base64Data } }
+                    ];
+                }
+
+                if (currentAiMode !== 'gorsel') {
+                    const userInput = document.getElementById('ai-input').value;
+                    if (!userInput.trim()) {
+                        showToast("Lütfen bir giriş yapın.", "error");
+                        loadingDiv.classList.add('hidden');
+                        return;
+                    }
+                    payloadParts = [{ text: userInput }];
+                }
+
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: payloadParts }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error?.message || "API Hatası");
+
+                let textResponse = data.candidates[0].content.parts[0].text;
+                
+                // Temizlik: Bazen model ısrarla markdown formatında (```html ... ```) döndürürse onu temizle.
+                textResponse = textResponse.replace(/^```html\n/i, '').replace(/\n```$/i, '').trim();
+
+                resultDiv.innerHTML = `<div class="ai-content-wrapper text-sm leading-relaxed">${textResponse}</div>`;
+                loadingDiv.classList.add('hidden');
+                resultDiv.classList.remove('hidden');
+
+            } catch (error) {
+                loadingDiv.classList.add('hidden');
+                showToast("Hata: " + error.message, "error");
+                resultDiv.innerHTML = `<p class="text-red-500 text-sm"><i class="fa-solid fa-circle-exclamation"></i> Bir sorun oluştu. API anahtarınızı ve model adını (Ayarlar) kontrol edin.</p>`;
+                resultDiv.classList.remove('hidden');
+            }
+        }
+
+        // --- STREAMING_CHUNK:Finalizing initialization on load... ---
+        // --- 8. BAŞLATMA (INIT) ---
+        window.onload = () => {
+            applyTheme('default');
+            renderCalendar();
+            renderTodos();
+            updateZikirUI();
+            loadSettings();
+            getNewDua();
+        };
+
+    </script>
+</body>
+</html>
